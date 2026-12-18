@@ -19,6 +19,7 @@ from rdopkg.actions.reqs.actions import reqdiff
 from rdopkg.utils import log
 from rdopkg.utils.cmd import run
 from rdopkg.utils.git import git
+from rdopkg.utils.issues import format_bug_reference
 from rdopkg.utils.issues import search_bug_references
 from rdopkg.utils import specfile
 from rdopkg.utils import tidy_ssh_user
@@ -198,7 +199,7 @@ def _print_patch_log(patches, tag, n_excluded):
             chsh = log.term.green(hsh)
         else:
             chsh = log.term.red(hsh)
-        bzlog = ' '.join(map(lambda x: 'rhbz#%s' % x, bzs))
+        bzlog = ' '.join(map(format_bug_reference, bzs))
         patchlog = "%s  %s" % (chsh, title)
         if bzlog != '':
             patchlog += ' (%s)' % bzlog
@@ -649,7 +650,7 @@ def check_new_patches(version, local_patches_branch,
                 patches = patches[0:-n_base_patches]
 
         for _, subj, bzs in patches:
-            bzstr = ' '.join(map(lambda x: 'rhbz#%s' % x, bzs))
+            bzstr = ' '.join(map(format_bug_reference, bzs))
             if bzstr:
                 subj += ' (%s)' % bzstr
             changes.append(subj)
@@ -807,8 +808,8 @@ def _commit_message(changes=None, header_file=None, no_bump=False,
             if n not in fixed_rhbzs:
                 fixed_rhbzs.append(n)
     if fixed_rhbzs:
-        rhbzs_str = "\n".join(map(lambda x: "Resolves: rhbz#%s" % x,
-                                  fixed_rhbzs))
+        rhbzs_str = "\n".join(map(lambda x: "Resolves: %s" %
+                                  format_bug_reference(x), fixed_rhbzs))
         msg += "\n\n%s" % rhbzs_str
     if amend:
         amendables = ['Change-Id', ]
